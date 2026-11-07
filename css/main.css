@@ -2740,3 +2740,15 @@ header.header {
     margin-bottom: 10px;
   }
 }
+
+.footer .beian {
+  margin-top: 6px;
+}
+.footer .beian a {
+  border-bottom: none;
+  color: inherit;
+}
+.footer .beian a:hover {
+  border-bottom: none;
+  color: var(--link-hover-color);
+}
