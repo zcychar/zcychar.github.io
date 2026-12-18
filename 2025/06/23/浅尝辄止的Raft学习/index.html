@@ -1,411 +1,162 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width">
-<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 7.3.0">
+<!DOCTYPE html> <html lang="zh-CN"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> (浅尝辄止的)Raft学习记录 | Chengyu Zhang </title> <meta name="author" content="Chengyu Zhang"> <meta name="description" content="从选举和日志复制到快照与线性一致性，结合 MIT 6.824 的实验阅读 Raft。"> <meta name="keywords" content="Chengyu Zhang, zcychar, SJTU, EPCC, distributed training, collective communication, compilers, RISC-V"> <meta property="og:site_name" content="Chengyu Zhang"> <meta property="og:type" content="website"> <meta property="og:title" content="Chengyu Zhang | (浅尝辄止的)Raft学习记录"> <meta property="og:url" content="https://zcychar.top/2025/06/23/浅尝辄止的Raft学习/"> <meta property="og:description" content="从选举和日志复制到快照与线性一致性，结合 MIT 6.824 的实验阅读 Raft。"> <meta property="og:image" content="https://zcychar.top/assets/img/avatar.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="(浅尝辄止的)Raft学习记录"> <meta name="twitter:description" content="从选举和日志复制到快照与线性一致性，结合 MIT 6.824 的实验阅读 Raft。"> <meta name="twitter:image" content="https://zcychar.top/assets/img/avatar.jpg"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 910px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="/assets/img/mark.svg?v=8ec4719062692e2d6379da0cc75d1bbd"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://zcychar.top/2025/06/23/%E6%B5%85%E5%B0%9D%E8%BE%84%E6%AD%A2%E7%9A%84Raft%E5%AD%A6%E4%B9%A0/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Chengyu</span> Zhang </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">About </a> </li> <li class="nav-item "> <a class="nav-link" href="/projects/">Projects </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">Blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">(浅尝辄止的)Raft学习记录</h1> <p class="post-meta"> Created on June 23, 2025 , last updated on July 10, 2025 </p> <p class="post-tags"> <i class="fa-solid fa-calendar fa-sm"></i> 2025   ·   <i class="fa-solid fa-tag fa-sm"></i> ACM-Class </p> </header> <article class="post-content"> <div id="table-of-contents"> <ul id="toc" class="section-nav"> <li class="toc-entry toc-h2"> <a href="#Raft-%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB">Raft 论文阅读</a> <ul> <li class="toc-entry toc-h3"><a href="#Leadership-election">Leadership election</a></li> <li class="toc-entry toc-h3"> <a href="#Log-Replication">Log Replication</a> <ul> <li class="toc-entry toc-h4"><a href="#Inconsistency-%E5%A4%84%E7%90%86-%EF%BC%9A">Inconsistency 处理 ：</a></li> </ul> </li> <li class="toc-entry toc-h3"><a href="#Log-compaction">Log compaction</a></li> </ul> </li> <li class="toc-entry toc-h2"><a href="#Linearizability">Linearizability</a></li> </ul> </div> <hr> <div id="markdown-content"> <p>暑假期间来学习一下 Raft 并实现 MIT 6.824 的几个lab</p> <p><span id="more"></span></p> <h2 id="Raft-论文阅读">Raft 论文阅读</h2> <p>raft 使用 term 作为逻辑时钟</p> <p>term 规则：</p> <ul> <li> <p>每个服务器会存储一个 current term 时钟</p> </li> <li>低 term 的服务器接收到高 term 服务器信息时更新自己的term</li> <li>leader 或 candidate 接收到更高 term 的信息时退化 为 follower</li> <li>更低 term 的信息会被直接忽略</li> </ul> <p>term 规则保证了 Leader 永远是集群中更新最快(term最大)的节点，同时拥有更高 Current Term 的服务器拥有更高的权限，当它能与集群中超过半数的服务器联通时，它便可以作为一个 Leader 来修改其他服务器中 term 较落后的 log 从而达到同步。</p> <h3 id="Leadership-election">Leadership election</h3> <p>Follower 行为：</p> <ul> <li> <p>进行 election timeout</p> </li> <li>接收 有效 append entry RPC (包括heartbeat) 来重置 timeout</li> <li>当进行投票后，也应该重置 timeout</li> <li>当 election timeout 结束 转变为 Candidate</li> </ul> <p>Candidate 行为：</p> <ul> <li>给自己投票并 发送 RequestVote RPC 进行 timeout</li> <li>当得到超过集群规模半数的成员投票时，Candidate 竞选成功，转变为 Leader</li> <li>当得到别人的 heartbeat （说明已产生 Leader）时，直接退化为 Follower</li> <li>当 time out 发生 (即发生分票，无法产生 Leader) Leader 会增加自己的 term，开始新一轮选举</li> </ul> <p>Leader 行为：</p> <ul> <li>发送 heartbeat</li> </ul> <h3 id="Log-Replication">Log Replication</h3> <p>Leader 使用 AppendEntries RPC 发送 log</p> <p>当一个 log 被超过半数成员接收时，称为 committed 此时 Leader 可以执行这个 log</p> <p>当一个 log entry 被 committed 它之前的所有 entry 也自动被committed</p> <p>对于 log entries 有如下两条性质，可以保证实现上述的 commit rule</p> <ul> <li>If two entries in different logs have the same index and term, then they store the same command.</li> <li>If two entries in different logs have the same index and term, then the logs are identical in all preceding entries.</li> </ul> <h4 id="Inconsistency-处理-：">Inconsistency 处理 ：</h4> <p>AppendEntries RPC 会进行consistency check 当 Leader 和 Follower 的 nextIndex 之前的 entry 无法匹配时，会不断递减 nextIndex 直到匹配 （最低为0），随后再将 Leader 的 log entry 复制给 Follower</p> <p>Leader Append-Only 性质：Leader永远只会增加，而不会修改，删除自己的 log entry。当 Log entry 被修改时，一定是此条 log 在其 term 的 leader 并未做到达成共识，随后被更高 term 的leader覆盖取代。</p> <p><img src="/images/GR866QYD.png" alt="Raft 论文图 8，跨任期提交日志的反例"></p> <p>论文的 Figure8 直观地描述了一个重要的性质（及违反它的后果），即 Leader 只能 <strong>直接</strong> commit 自己当前 Term 的 log，而对于之前 Term 并未 commit 的 log，我们应当在当前 Term 的 log 被 commit 后，使用 commit rule 的第二条来自动 commit 它的所有前驱 log。否则会造成已经被commit 的 log 被覆盖（当leader允许 commit 非当前 Term 的 log 时，意味着 Follower 的最后 commit log 可能是非最新 Term， 此时由 log 覆盖的规则，只要有较新 Term 的 log 便可以覆盖它）在这里体现了 Term 机制是如何维护共识，即拥有较高 Term 的 Server （可认为是 Leader）永远拥有对较低 Term 的修改权力。</p> <h3 id="Log-compaction">Log compaction</h3> <p>Server 上存储的 Log 数量不可能无限增加，为了节约硬盘资源 (同时加快恢复速度)，我们必须有驱逐过时 Log 的机制。在 Raft 中，我们使用 Snapshot 快照。</p> <p><img src="/images/MNTZ6P93.png" alt="Raft 的日志和快照"></p> <p>在一个 Snapshot 中，server 只需要存储少量的 metadata ，如 最后一个被包含的 Log 的 Index 及 Term 信息， 即可保证 绝大部分情况下 Raft 算法正常的运作。当创建一个 Snapshot 后，Server 便可以将已被加入 Snapshot 的 Log 安全删除。</p> <p>但存在一个例外情况，当 Leader 向一个 Follower 发送的 AppendEnteries RPC 包含已经被写入 Snapshot 的 log ，此时 Leader 就只能转而向 Follower 发送 Snapshot。这种情况仅出现在 和 Leader 同步极其落后的 Follower 中，因为绝大部分情况 Leader Snapshot 一个 log 时，这个 log 已经被 Follower 所拥有了。在 发送 Snapshot 的 RPC handler 中，follower 需要根据 Snapshot 和自身 log 的更新情况来决定，若出现了自己未拥有的信息，则直接用 snapshot 代替当前所有信息，否则部分同步 snapshot</p> <p>对于 snapshot 的进一步思考：snapshot 过程中并不存在 “新” 的信息产生，而只是 server 重新整合自己的信息，因此它并不破坏共识机制，同时数据仍然只从 Leader 单向流向 Follower。因此它虽然和 Raft 的 strong leader 原则不符，但不破坏 Raft的性质。</p> <h2 id="Linearizability">Linearizability</h2> <p>线性一致性，是一种强一致性。简单地来说，它保证每个操作在调用和返回的中间某个瞬间执行。</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>each operation appears to execute instantaneously, exactly once, at some point between its invocation and its response
+</code></pre></div></div> <p>这样保证了任何一个事件发生后，任何客户在任何服务器上得到的结果都是相同的。如当一个客户在某个服务器上读到一个新值，此后所有客户在任何服务器上均会读到新值。</p> <p>线性一致是一种非常强的一致性，在有多个副本的系统中，它可以做到表现得和仅有一个副本完全一致，而不会产生歧义。弱一致性如最终一致性，即不保证在任何时刻所有服务器均同步，但保证经过一段时间后可以达到同步。线性一致性对于实际应用有很大的便利，但其也会导致损失很多优化空间。</p> <p>在 6.824 课程 lab3 中的强一致性保证方法是将读操作也作为日志传入，这样在任何服务器上的读请求都需要等到当前 Leader 写入，传播并达成共识后才会被应用到状态机上，即得到返回值。这样即可保证无论在哪个服务器发起的读请求都能得到线性一致的结果。</p> <p>这里还有一个优化，在 etcd 的 raft 实现中出现。当 Leader 当选时，立刻向所有人发出 一条空的 log 日志，而非不携带信息的 heartbeat，这样可以让新的 leader 快速更新自己的 commitIndex，以尽快让系统转化为可读的。</p> </div> </article> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Chengyu Zhang. Built with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a>.　<a href="https://beian.miit.gov.cn/" rel="noopener" target="_blank">沪ICP备2026037309号-1</a> </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
 
-  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
-  <link rel="mask-icon" href="/imafges/logo.svg" color="#222">
-
-<link rel="stylesheet" href="/css/main.css">
-
-
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha256-dABdfBfUoC8vJUBOwGVdm8L9qlMWaHTIfXt+7GnZCIo=" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
-
-<script class="next-config" data-name="main" type="application/json">{"hostname":"zcychar.top","root":"/","images":"/images","scheme":"Pisces","darkmode":false,"version":"8.23.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
-
-    <meta name="description" content="暑假期间来学习一下 Raft 并实现 MIT 6.824 的几个lab">
-<meta property="og:type" content="article">
-<meta property="og:title" content="(浅尝辄止的)Raft学习记录">
-<meta property="og:url" content="http://zcychar.top/2025/06/23/%E6%B5%85%E5%B0%9D%E8%BE%84%E6%AD%A2%E7%9A%84Raft%E5%AD%A6%E4%B9%A0/index.html">
-<meta property="og:site_name" content="Blog">
-<meta property="og:description" content="暑假期间来学习一下 Raft 并实现 MIT 6.824 的几个lab">
-<meta property="og:locale" content="en_US">
-<meta property="og:image" content="http://zcychar.top/%22../images/GR866QYD.png%22">
-<meta property="og:image" content="http://zcychar.top/images/MNTZ6P93.png">
-<meta property="article:published_time" content="2025-06-23T02:26:49.000Z">
-<meta property="article:modified_time" content="2025-07-10T02:22:37.380Z">
-<meta property="article:author" content="Chengyu Zhang">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="http://zcychar.top/%22../images/GR866QYD.png%22">
-
-
-<link rel="canonical" href="http://zcychar.top/2025/06/23/%E6%B5%85%E5%B0%9D%E8%BE%84%E6%AD%A2%E7%9A%84Raft%E5%AD%A6%E4%B9%A0/">
-
-
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"http://zcychar.top/2025/06/23/%E6%B5%85%E5%B0%9D%E8%BE%84%E6%AD%A2%E7%9A%84Raft%E5%AD%A6%E4%B9%A0/","path":"2025/06/23/浅尝辄止的Raft学习/","title":"(浅尝辄止的)Raft学习记录"}</script>
-
-<script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>(浅尝辄止的)Raft学习记录 | Blog</title>
-  
-
-
-
-
-
-
-
-
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
-<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous" defer></script>
-<script src="/js/third-party/search/local-search.js" defer></script>
-
-
-
-
-
-
-
-  
-
-
-
-
-
-  <noscript>
-    <link rel="stylesheet" href="/css/noscript.css">
-  </noscript>
-</head>
-
-<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
-  <div class="headband"></div>
-
-  <main class="main">
-    <div class="column">
-      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-toggle">
-    <div class="toggle" aria-label="Toggle navigation bar" role="button">
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-    </div>
-  </div>
-
-  <div class="site-meta">
-
-    <a href="/" class="brand" rel="start">
-      <i class="logo-line"></i>
-      <p class="site-title">Blog</p>
-      <i class="logo-line"></i>
-    </a>
-      <p class="site-subtitle" itemprop="description">zcychar's personal blog</p>
-  </div>
-
-  <div class="site-nav-right">
-    <div class="toggle popup-trigger" aria-label="Search" role="button">
-        <i class="fa fa-search fa-fw fa-lg"></i>
-    </div>
-  </div>
-</div>
-
-
-
-<nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li>
-      <li class="menu-item menu-item-search">
-        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>Search
-        </a>
-      </li>
-  </ul>
-</nav>
-
-
-
-  <div class="search-pop-overlay">
-    <div class="popup search-popup">
-      <div class="search-header">
-        <span class="search-icon">
-          <i class="fa fa-search"></i>
-        </span>
-        <div class="search-input-container">
-          <input autocomplete="off" autocapitalize="off" maxlength="80"
-                placeholder="Searching..." spellcheck="false"
-                type="search" class="search-input">
-        </div>
-        <span class="popup-btn-close" role="button">
-          <i class="fa fa-times-circle"></i>
-        </span>
-      </div>
-      <div class="search-result-container">
-        <div class="search-result-icon">
-          <i class="fa fa-spinner fa-pulse fa-5x"></i>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</header>
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "About",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-projects",
+          title: "Projects",
+          description: "Compilers, runtimes and computer architecture.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/projects/";
+          },
+        },{id: "nav-blog",
+          title: "Blog",
+          description: "Notes on computer systems, in English and Chinese.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Education, research, projects, teaching and honors.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "post-tage-modern-branch-predictor",
         
-  
-  <aside class="sidebar">
-
-    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
-      <ul class="sidebar-nav">
-        <li class="sidebar-nav-toc">
-          Table of Contents
-        </li>
-        <li class="sidebar-nav-overview">
-          Overview
-        </li>
-      </ul>
-
-      <div class="sidebar-panel-container">
-        <!--noindex-->
-        <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#Raft-%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB"><span class="nav-number">1.</span> <span class="nav-text">Raft 论文阅读</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#Leadership-election"><span class="nav-number">1.1.</span> <span class="nav-text">Leadership election</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Log-Replication"><span class="nav-number">1.2.</span> <span class="nav-text">Log Replication</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Inconsistency-%E5%A4%84%E7%90%86-%EF%BC%9A"><span class="nav-number">1.2.1.</span> <span class="nav-text">Inconsistency 处理 ：</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Log-compaction"><span class="nav-number">1.3.</span> <span class="nav-text">Log compaction</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#Linearizability"><span class="nav-number">2.</span> <span class="nav-text">Linearizability</span></a></li></ol></div>
-        </div>
-        <!--/noindex-->
-
-        <div class="site-overview-wrap sidebar-panel">
-          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
-  <p class="site-author-name" itemprop="name">Chengyu Zhang</p>
-  <div class="site-description" itemprop="description">Road to be the GuitarHero</div>
-</div>
-<div class="site-state-wrap animated">
-  <nav class="site-state">
-      <div class="site-state-item site-state-posts">
-        <a href="/archives/">
-          <span class="site-state-item-count">6</span>
-          <span class="site-state-item-name">posts</span>
-        </a>
-      </div>
-      <div class="site-state-item site-state-categories">
-          <a href="/categories/">
-        <span class="site-state-item-count">1</span>
-        <span class="site-state-item-name">categories</span></a>
-      </div>
-      <div class="site-state-item site-state-tags">
-          <a href="/tags/">
-        <span class="site-state-item-count">3</span>
-        <span class="site-state-item-name">tags</span></a>
-      </div>
-  </nav>
-</div>
-  <div class="links-of-author animated">
-      <span class="links-of-author-item">
-        <a href="https://github.com/zcychar" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zcychar" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="mailto:zhang.77274@gmail.com" title="E-Mail → mailto:zhang.77274@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
-      </span>
-  </div>
-
-        </div>
-      </div>
-    </div>
-
-    
-  </aside>
-
-
-    </div>
-
-    <div class="main-inner post posts-expand">
-
-
-  
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
-    <link itemprop="mainEntityOfPage" href="http://zcychar.top/2025/06/23/%E6%B5%85%E5%B0%9D%E8%BE%84%E6%AD%A2%E7%9A%84Raft%E5%AD%A6%E4%B9%A0/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/avatar.gif">
-      <meta itemprop="name" content="Chengyu Zhang">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Blog">
-      <meta itemprop="description" content="Road to be the GuitarHero">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="(浅尝辄止的)Raft学习记录 | Blog">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h1 class="post-title" itemprop="name headline">
-          (浅尝辄止的)Raft学习记录
-        </h1>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">Posted on</span>
-
-      <time title="Created: 2025-06-23 10:26:49" itemprop="dateCreated datePublished" datetime="2025-06-23T10:26:49+08:00">2025-06-23</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2025-07-10 10:22:37" itemprop="dateModified" datetime="2025-07-10T10:22:37+08:00">2025-07-10</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">In</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/ACM-Class/" itemprop="url" rel="index"><span itemprop="name">ACM-Class</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody"><p>暑假期间来学习一下 Raft 并实现 MIT 6.824 的几个lab</p>
-<span id="more"></span>
-
-<h1 id="Raft-论文阅读"><a href="#Raft-论文阅读" class="headerlink" title="Raft 论文阅读"></a>Raft 论文阅读</h1><p>raft 使用 term 作为逻辑时钟</p>
-<p>term 规则：</p>
-<ul>
-<li>每个服务器会存储一个 current term 时钟</li>
-</ul>
-<!---->
-
-<ul>
-<li>低 term 的服务器接收到高 term 服务器信息时更新自己的term</li>
-<li>leader 或 candidate 接收到更高 term 的信息时退化 为 follower</li>
-<li>更低 term 的信息会被直接忽略</li>
-</ul>
-<p>term 规则保证了 Leader 永远是集群中更新最快(term最大)的节点，同时拥有更高 Current Term 的服务器拥有更高的权限，当它能与集群中超过半数的服务器联通时，它便可以作为一个 Leader 来修改其他服务器中 term 较落后的 log 从而达到同步。</p>
-<h2 id="Leadership-election"><a href="#Leadership-election" class="headerlink" title="Leadership election"></a>Leadership election</h2><p>Follower 行为：</p>
-<ul>
-<li>进行 election timeout</li>
-</ul>
-<!---->
-
-<ul>
-<li>接收 有效 append entry RPC  (包括heartbeat) 来重置 timeout</li>
-<li>当进行投票后，也应该重置 timeout</li>
-<li>当 election timeout 结束 转变为 Candidate</li>
-</ul>
-<p>Candidate 行为：</p>
-<ul>
-<li>给自己投票并 发送 RequestVote RPC 进行 timeout</li>
-<li>当得到超过集群规模半数的成员投票时，Candidate 竞选成功，转变为 Leader</li>
-<li>当得到别人的 heartbeat （说明已产生 Leader）时，直接退化为 Follower</li>
-<li>当 time out 发生 (即发生分票，无法产生 Leader) Leader 会增加自己的 term，开始新一轮选举</li>
-</ul>
-<p>Leader 行为：</p>
-<ul>
-<li>发送 heartbeat</li>
-</ul>
-<h2 id="Log-Replication"><a href="#Log-Replication" class="headerlink" title="Log Replication"></a>Log Replication</h2><p>Leader 使用 AppendEntries RPC 发送 log</p>
-<p>当一个 log 被超过半数成员接收时，称为 committed 此时 Leader 可以执行这个 log</p>
-<p>当一个 log entry 被 committed 它之前的所有 entry 也自动被committed</p>
-<p>对于 log entries 有如下两条性质，可以保证实现上述的  commit rule</p>
-<ul>
-<li>If two entries in different logs have the same index and term, then they store the same command.</li>
-<li>If two entries in different logs have the same index and term, then the logs are identical in all preceding entries.</li>
-</ul>
-<h3 id="Inconsistency-处理-："><a href="#Inconsistency-处理-：" class="headerlink" title="Inconsistency 处理 ："></a>Inconsistency 处理 ：</h3><p>AppendEntries RPC 会进行consistency check 当 Leader 和 Follower 的 nextIndex 之前的 entry 无法匹配时，会不断递减 nextIndex 直到匹配 （最低为0），随后再将 Leader 的 log entry 复制给 Follower</p>
-<p>Leader Append-Only 性质：Leader永远只会增加，而不会修改，删除自己的 log entry。当 Log entry 被修改时，一定是此条 log 在其 term 的 leader 并未做到达成共识，随后被更高 term 的leader覆盖取代。</p>
-<p><img src="/%22../images/GR866QYD.png%22"></p>
-<p>论文的 Figure8 直观地描述了一个重要的性质（及违反它的后果），即 Leader 只能 <strong>直接</strong> commit 自己当前 Term 的 log，而对于之前 Term 并未 commit 的 log，我们应当在当前 Term 的 log 被 commit 后，使用 commit rule 的第二条来自动 commit 它的所有前驱 log。否则会造成已经被commit 的 log 被覆盖（当leader允许 commit 非当前 Term 的 log 时，意味着 Follower 的最后 commit log 可能是非最新 Term， 此时由 log 覆盖的规则，只要有较新 Term 的 log 便可以覆盖它）在这里体现了 Term 机制是如何维护共识，即拥有较高 Term 的 Server （可认为是 Leader）永远拥有对较低 Term 的修改权力。  </p>
-<h2 id="Log-compaction"><a href="#Log-compaction" class="headerlink" title="Log compaction"></a>Log compaction</h2><p>Server 上存储的 Log 数量不可能无限增加，为了节约硬盘资源 (同时加快恢复速度)，我们必须有驱逐过时 Log 的机制。在 Raft 中，我们使用 Snapshot 快照。</p>
-<p><img src="/../images/MNTZ6P93.png"></p>
-<p>在一个 Snapshot 中，server 只需要存储少量的 metadata ，如 最后一个被包含的 Log 的 Index 及 Term 信息， 即可保证 绝大部分情况下 Raft 算法正常的运作。当创建一个 Snapshot 后，Server 便可以将已被加入 Snapshot 的 Log 安全删除。</p>
-<p>但存在一个例外情况，当 Leader 向一个 Follower 发送的 AppendEnteries RPC 包含已经被写入 Snapshot 的 log ，此时 Leader 就只能转而向 Follower 发送 Snapshot。这种情况仅出现在 和 Leader 同步极其落后的 Follower 中，因为绝大部分情况 Leader Snapshot 一个 log 时，这个 log 已经被 Follower 所拥有了。在 发送 Snapshot 的 RPC handler 中，follower 需要根据 Snapshot 和自身 log 的更新情况来决定，若出现了自己未拥有的信息，则直接用 snapshot 代替当前所有信息，否则部分同步 snapshot</p>
-<p>对于 snapshot 的进一步思考：snapshot 过程中并不存在 “新” 的信息产生，而只是 server 重新整合自己的信息，因此它并不破坏共识机制，同时数据仍然只从 Leader 单向流向 Follower。因此它虽然和 Raft 的 strong leader 原则不符，但不破坏 Raft的性质。</p>
-<h1 id="Linearizability"><a href="#Linearizability" class="headerlink" title="Linearizability"></a>Linearizability</h1><p>线性一致性，是一种强一致性。简单地来说，它保证每个操作在调用和返回的中间某个瞬间执行。</p>
-<pre><code>each operation appears to execute instantaneously, exactly once, at some point between its invocation and its response
-</code></pre>
-<p>这样保证了任何一个事件发生后，任何客户在任何服务器上得到的结果都是相同的。如当一个客户在某个服务器上读到一个新值，此后所有客户在任何服务器上均会读到新值。</p>
-<p>线性一致是一种非常强的一致性，在有多个副本的系统中，它可以做到表现得和仅有一个副本完全一致，而不会产生歧义。弱一致性如最终一致性，即不保证在任何时刻所有服务器均同步，但保证经过一段时间后可以达到同步。线性一致性对于实际应用有很大的便利，但其也会导致损失很多优化空间。</p>
-<p>在 6.824 课程 lab3 中的强一致性保证方法是将读操作也作为日志传入，这样在任何服务器上的读请求都需要等到当前 Leader 写入，传播并达成共识后才会被应用到状态机上，即得到返回值。这样即可保证无论在哪个服务器发起的读请求都能得到线性一致的结果。 </p>
-<p>这里还有一个优化，在 etcd 的 raft 实现中出现。当 Leader 当选时，立刻向所有人发出 一条空的 log 日志，而非不携带信息的 heartbeat，这样可以让新的 leader 快速更新自己的 commitIndex，以尽快让系统转化为可读的。    </p>
-
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-
+          title: "tage -- modern branch predictor",
         
+        description: "A reading note on the original TAGE paper and its use in a RISC-V CPU project.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/12/24/tage-modern-branch-predictor/";
+          
+        },
+      },{id: "post-2025fall-学期记录",
+        
+          title: "2025fall 学期记录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/09/11/2025fall-%E5%AD%A6%E6%9C%9F%E8%AE%B0%E5%BD%95/";
+          
+        },
+      },{id: "post-编译器资料",
+        
+          title: "编译器资料",
+        
+        description: "编译器参考书目、消除 phi 指令和图着色寄存器分配的笔记。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/09/07/%E7%BC%96%E8%AF%91%E5%99%A8%E8%B5%84%E6%96%99/";
+          
+        },
+      },{id: "post-git版本控制的原理-挖坑待填",
+        
+          title: "git版本控制的原理(挖坑待填)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/08/03/git%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6%E7%9A%84%E5%8E%9F%E7%90%86/";
+          
+        },
+      },{id: "post-浅尝辄止的-raft学习记录",
+        
+          title: "(浅尝辄止的)Raft学习记录",
+        
+        description: "从选举和日志复制到快照与线性一致性，结合 MIT 6.824 的实验阅读 Raft。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/06/23/%E6%B5%85%E5%B0%9D%E8%BE%84%E6%AD%A2%E7%9A%84Raft%E5%AD%A6%E4%B9%A0/";
+          
+        },
+      },{id: "post-cmu-15-445-p1-amp-p2-支持并发的缓存池及b-树索引",
+        
+          title: "CMU 15-445 P1&amp;P2 支持并发的缓存池及B+树索引",
+        
+        description: "缓存池的替换策略、锁的顺序，以及 B+ 树的并发控制。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/05/10/CMU-15-445-P1-P2-%E6%94%AF%E6%8C%81%E5%B9%B6%E5%8F%91%E7%9A%84%E7%BC%93%E5%AD%98%E6%B1%A0%E5%8F%8AB-%E6%A0%91%E7%B4%A2%E5%BC%95/";
+          
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%7A%68%61%6E%67.%37%37%32%37%34@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/zcychar", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
 
-          <div class="post-nav">
-            <div class="post-nav-item">
-                <a href="/2025/05/10/CMU-15-445-P1-P2-%E6%94%AF%E6%8C%81%E5%B9%B6%E5%8F%91%E7%9A%84%E7%BC%93%E5%AD%98%E6%B1%A0%E5%8F%8AB-%E6%A0%91%E7%B4%A2%E5%BC%95/" rel="prev" title="CMU 15-445 P1&P2 支持并发的缓存池及B+树索引">
-                  <i class="fa fa-angle-left"></i> CMU 15-445 P1&P2 支持并发的缓存池及B+树索引
-                </a>
-            </div>
-            <div class="post-nav-item">
-                <a href="/2025/08/03/git%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6%E7%9A%84%E5%8E%9F%E7%90%86/" rel="next" title="git版本控制的原理(挖坑待填)">
-                  git版本控制的原理(挖坑待填) <i class="fa fa-angle-right"></i>
-                </a>
-            </div>
-          </div>
-    </footer>
-  </article>
-</div>
-
-
-
-
-
-
-</div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-
-  <div class="copyright">
-    &copy; 
-    <span itemprop="copyrightYear">2026</span>
-    <span class="with-love">
-      <i class="fa fa-heart"></i>
-    </span>
-    <span class="author" itemprop="copyrightHolder">Chengyu Zhang</span>
-  </div>
-  <div class="beian">
-    <a href="https://beian.miit.gov.cn/" rel="noopener" target="_blank">沪ICP备2026037309号-1</a>
-  </div>
-
-    </div>
-  </footer>
-
-  
-  <div class="toggle sidebar-toggle" role="button">
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-  </div>
-  <div class="sidebar-dimmer"></div>
-  <div class="back-to-top" role="button" aria-label="Back to top">
-    <i class="fa fa-arrow-up fa-lg"></i>
-    <span>0%</span>
-  </div>
-
-<noscript>
-  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
-</noscript>
-
-</body>
-</html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
