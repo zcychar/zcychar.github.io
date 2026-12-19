@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 226" width="720" height="226" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto">
+      <path d="M1,1.6 L8.5,5 L1,8.4 Z" fill="#4A4A4A"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto">
+      <path d="M1,1.6 L8.5,5 L1,8.4 Z" fill="#0F4D92"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="226" fill="#FFFFFF"/>
+
+  <!-- ========================================================= -->
+  <!-- SWIMLANE BACKGROUNDS & ROW LABELS (CPU vs GPU)            -->
+  <!-- ========================================================= -->
+  <!-- CPU Lane Band -->
+  <rect x="56" y="44" width="648" height="68" rx="6" fill="#FAFAFA" stroke="#ECECEC" stroke-width="1.2"/>
+  <text x="30" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CPU</text>
+
+  <!-- GPU Lane Band -->
+  <rect x="56" y="136" width="648" height="72" rx="6" fill="#F4F5F7" stroke="#E2E4E8" stroke-width="1.2"/>
+  <text x="30" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GPU</text>
+
+  <!-- Top Bypass Bus: prepare-builds -> analyze (Rules) -->
+  <path d="M 133 54 L 133 20 L 641 20 L 641 51" fill="none" stroke="#0F4D92" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
+  <rect x="360" y="11" width="54" height="17" fill="#FFFFFF"/>
+  <text x="387" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Rules</text>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 1: prepare-builds (x = 68..198) — CPU ONLY          -->
+  <!-- ========================================================= -->
+  <rect x="68" y="54" width="130" height="48" rx="5" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.8"/>
+  <text x="133" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">prepare-builds</text>
+
+  <!-- GPU Lane under Stage 1: No GPU -->
+  <text x="133" y="176" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B0B5BD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">No GPU</text>
+
+  <line x1="198" y1="78" x2="229" y2="78" stroke="#4A4A4A" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 2: calltrace (x = 232..352) — 1x GPU Training       -->
+  <!-- ========================================================= -->
+  <rect x="232" y="54" width="120" height="48" rx="5" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.8"/>
+  <text x="292" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">calltrace</text>
+
+  <!-- GPU Lane under Stage 2: 1x Baseline Training -->
+  <rect x="232" y="148" width="120" height="48" rx="5" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.7"/>
+  <text x="292" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="#4A4A4A">1× Training</text>
+  <line x1="292" y1="148" x2="292" y2="105" stroke="#4A4A4A" stroke-width="1.5" stroke-dasharray="3 2.5" marker-end="url(#arr)"/>
+
+  <!-- Trace -->
+  <text x="375" y="69" text-anchor="middle" font-size="10.5" font-weight="600" fill="#555555" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Trace</text>
+  <line x1="352" y1="78" x2="395" y2="78" stroke="#4A4A4A" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 3: plan-replay (x = 398..544) — Init Only, No Kernel -->
+  <!-- ========================================================= -->
+  <rect x="398" y="54" width="146" height="48" rx="5" fill="#E3EDF8" stroke="#0F4D92" stroke-width="2"/>
+  <text x="471" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">plan-replay</text>
+  <text x="471" y="92" text-anchor="middle" font-size="10.5" fill="#272727">Host Planner</text>
+
+  <!-- GPU Lane Left under Stage 3: Topo Init (Active) -->
+  <line x1="432" y1="102" x2="432" y2="148" stroke="#0F4D92" stroke-width="1.6"/>
+  <rect x="398" y="148" width="68" height="48" rx="5" fill="#E3EDF8" stroke="#0F4D92" stroke-width="1.6"/>
+  <text x="432" y="169" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F4D92">Topo</text>
+  <text x="432" y="184" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F4D92">Init</text>
+
+  <!-- GPU Lane Right under Stage 3: Kernels Cut Off (Skipped) -->
+  <line x1="510" y1="102" x2="510" y2="148" stroke="#B64342" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+  <circle cx="510" cy="124" r="8.5" fill="#FFFFFF" stroke="#B64342" stroke-width="1.6"/>
+  <text x="510" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B64342">✕</text>
+
+  <rect x="476" y="148" width="68" height="48" rx="5" fill="#FAFAFA" stroke="#C8CCD2" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="510" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="#9CA3AF">Kernels</text>
+
+  <!-- Plans -->
+  <text x="567" y="69" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Plans</text>
+  <line x1="544" y1="78" x2="587" y2="78" stroke="#0F4D92" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 4: analyze (x = 590..692) — CPU ONLY                -->
+  <!-- ========================================================= -->
+  <rect x="590" y="54" width="102" height="48" rx="5" fill="#E3EDF8" stroke="#0F4D92" stroke-width="2"/>
+  <text x="641" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">analyze</text>
+
+  <!-- GPU Lane under Stage 4: No GPU -->
+  <text x="641" y="176" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B0B5BD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">No GPU</text>
+</svg>

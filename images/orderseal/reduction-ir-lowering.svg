@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 268" width="720" height="268" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
+  <defs>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto">
+      <path d="M1,1.6 L8.5,5 L1,8.4 Z" fill="#4A4A4A"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto">
+      <path d="M1,1.6 L8.5,5 L1,8.4 Z" fill="#0F4D92"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="268" fill="#FFFFFF"/>
+
+  <!-- ========================================================= -->
+  <!-- HEADERS                                                   -->
+  <!-- ========================================================= -->
+  <text x="32" y="32" font-size="17" font-weight="700" fill="#272727">a</text>
+  <text x="54" y="32" font-size="14.5" font-weight="700" fill="#272727">Physical Reduction</text>
+
+  <text x="404" y="32" font-size="17" font-weight="700" fill="#272727">b</text>
+  <text x="426" y="32" font-size="14.5" font-weight="700" fill="#272727">Typed Reduction IR</text>
+
+  <!-- ========================================================= -->
+  <!-- TOP ROW: Repeating Tensor Tiles  ==>  Periodic Span       -->
+  <!-- ========================================================= -->
+  <g transform="translate(32, 54)">
+    <rect x="0" y="0" width="60" height="36" fill="#E3EDF8" stroke="#0F4D92" stroke-width="1.8"/>
+    <text x="30" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 0</text>
+
+    <rect x="60" y="0" width="60" height="36" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.8"/>
+    <text x="90" y="23" text-anchor="middle" font-size="12" font-weight="600" fill="#666666" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 1</text>
+
+    <rect x="120" y="0" width="60" height="36" fill="#E3EDF8" stroke="#0F4D92" stroke-width="1.8"/>
+    <text x="150" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 0</text>
+
+    <rect x="180" y="0" width="60" height="36" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.8"/>
+    <text x="210" y="23" text-anchor="middle" font-size="12" font-weight="600" fill="#666666" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 1</text>
+
+    <rect x="240" y="0" width="44" height="36" fill="#FAFAFA" stroke="#CCCCCC" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="262" y="23" text-anchor="middle" font-size="13" font-weight="700" fill="#767676">···</text>
+
+    <text x="0" y="51" text-anchor="middle" font-size="11" fill="#888888" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">0</text>
+    <text x="284" y="51" text-anchor="middle" font-size="11" fill="#888888" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">N</text>
+  </g>
+
+  <!-- Arrow Row 1 -->
+  <line x1="338" y1="72" x2="384" y2="72" stroke="#0F4D92" stroke-width="1.8" marker-end="url(#arr-b)"/>
+
+  <!-- Periodic Span Pill (Right Top) -->
+  <rect x="404" y="54" width="276" height="36" rx="6" fill="#FAFAFA" stroke="#8C8C8C" stroke-width="1.7"/>
+  <text x="502" y="77" text-anchor="middle" font-size="12.5" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[0, C) + k·L</text>
+  <line x1="564" y1="72" x2="600" y2="72" stroke="#0F4D92" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <text x="618" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ρ₀</text>
+
+  <!-- ========================================================= -->
+  <!-- BOTTOM ROW: Hop-by-Hop Ring Flow  ==>  Ordered Binary DAG -->
+  <!-- ========================================================= -->
+  <text x="32" y="148" font-size="11.5" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 0</text>
+
+  <!-- 4-Rank Chain: r1 -> r2 -> r3 -> r0 -->
+  <g transform="translate(0, 184)">
+    <circle cx="56" cy="0" r="19" fill="#E3EDF8" stroke="#0F4D92" stroke-width="2"/>
+    <text x="56" y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r1</text>
+
+    <line x1="79" y1="0" x2="108" y2="0" stroke="#4A4A4A" stroke-width="1.7" marker-end="url(#arr-d)"/>
+
+    <circle cx="132" cy="0" r="19" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.8"/>
+    <text x="132" y="4.5" text-anchor="middle" font-size="13" font-weight="600" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r2</text>
+
+    <line x1="155" y1="0" x2="184" y2="0" stroke="#4A4A4A" stroke-width="1.7" marker-end="url(#arr-d)"/>
+
+    <circle cx="208" cy="0" r="19" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.8"/>
+    <text x="208" y="4.5" text-anchor="middle" font-size="13" font-weight="600" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r3</text>
+
+    <line x1="231" y1="0" x2="260" y2="0" stroke="#4A4A4A" stroke-width="1.7" marker-end="url(#arr-d)"/>
+
+    <circle cx="284" cy="0" r="19" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.8"/>
+    <text x="284" y="4.5" text-anchor="middle" font-size="13" font-weight="600" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r0</text>
+  </g>
+
+  <!-- Arrow Row 2 -->
+  <line x1="338" y1="184" x2="384" y2="184" stroke="#0F4D92" stroke-width="1.8" marker-end="url(#arr-b)"/>
+
+  <!-- Ordered Binary Reduction DAG for ρ₀ -->
+  <text x="680" y="132" text-anchor="end" font-size="11" font-weight="600" fill="#767676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FP32 · RNE</text>
+
+  <!-- Tree Edges -->
+  <line x1="572" y1="128" x2="516" y2="166" stroke="#0F4D92" stroke-width="1.8"/>
+  <line x1="572" y1="128" x2="628" y2="166" stroke="#4A4A4A" stroke-width="1.6"/>
+  <line x1="516" y1="166" x2="464" y2="204" stroke="#0F4D92" stroke-width="1.8"/>
+  <line x1="516" y1="166" x2="568" y2="204" stroke="#4A4A4A" stroke-width="1.6"/>
+  <line x1="464" y1="204" x2="426" y2="240" stroke="#0F4D92" stroke-width="1.8"/>
+  <line x1="464" y1="204" x2="502" y2="240" stroke="#4A4A4A" stroke-width="1.6"/>
+
+  <!-- Root ρ₀ (572, 128) -->
+  <text x="546" y="128" text-anchor="end" font-size="13" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ρ₀</text>
+  <circle cx="572" cy="128" r="14.5" fill="#E3EDF8" stroke="#0F4D92" stroke-width="2"/>
+  <text x="572" y="133" text-anchor="middle" font-size="15" font-weight="700" fill="#0F4D92">+</text>
+
+  <!-- Level 1: + (516, 166), leaf r0 (628, 166) -->
+  <circle cx="516" cy="166" r="14" fill="#E3EDF8" stroke="#0F4D92" stroke-width="1.9"/>
+  <text x="516" y="171" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F4D92">+</text>
+
+  <circle cx="628" cy="166" r="14" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.7"/>
+  <text x="628" y="170" text-anchor="middle" font-size="12" font-weight="600" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r0</text>
+
+  <!-- Level 2: + (464, 204), leaf r3 (568, 204) -->
+  <circle cx="464" cy="204" r="14" fill="#E3EDF8" stroke="#0F4D92" stroke-width="1.9"/>
+  <text x="464" y="209" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F4D92">+</text>
+
+  <circle cx="568" cy="204" r="14" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.7"/>
+  <text x="568" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r3</text>
+
+  <!-- Level 3: leaf r1 (426, 240), leaf r2 (502, 240) -->
+  <circle cx="426" cy="240" r="14" fill="#E3EDF8" stroke="#0F4D92" stroke-width="1.9"/>
+  <text x="426" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r1</text>
+
+  <circle cx="502" cy="240" r="14" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.7"/>
+  <text x="502" y="244" text-anchor="middle" font-size="12" font-weight="600" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">r2</text>
+</svg>

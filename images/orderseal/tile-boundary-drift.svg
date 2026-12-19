@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 316" width="720" height="316" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
+  <rect width="720" height="316" fill="#FFFFFF"/>
+
+  <!-- ========================================================= -->
+  <!-- ROW a: NCCL v2.28.9 — Two equal tiles of width 1112       -->
+  <!-- x: Tile 0 = [156..372] (w=216), Tile 1 = [372..588] (w=216) -->
+  <!-- ========================================================= -->
+  <g transform="translate(0, 54)">
+    <text x="28" y="21" font-size="17" font-weight="700" fill="#272727">a</text>
+    <text x="50" y="20" font-size="14" font-weight="700" fill="#272727">NCCL v2.28.9</text>
+    <text x="50" y="38" font-size="12" fill="#767676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">tile = 1112</text>
+
+    <!-- Whole Tile 0 -->
+    <rect x="156" y="4" width="216" height="42" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.8"/>
+    <text x="264" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="#666666" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 0</text>
+
+    <!-- Whole Tile 1 (highlighted in calm Blue because e[1150] lands here) -->
+    <rect x="372" y="4" width="216" height="42" fill="#E3EDF8" stroke="#0F4D92" stroke-width="2"/>
+    <text x="492" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 1 (start r2)</text>
+
+    <!-- Element e[1150] slot inside Tile 1 (x = 398) -->
+    <rect x="392" y="7" width="12" height="36" rx="2" fill="#0F4D92"/>
+
+    <!-- Boundary ticks -->
+    <text x="156" y="63" text-anchor="middle" font-size="11.5" fill="#767676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">0</text>
+    <text x="372" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F4D92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1112</text>
+    <text x="588" y="63" text-anchor="middle" font-size="11.5" fill="#767676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2224</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- ROW b: NCCL v2.29.7 — Two wider tiles of width 1196       -->
+  <!-- x: Tile 0 = [156..424] (w=268), Tile 1 = [424..692] (w=268) -->
+  <!-- ========================================================= -->
+  <g transform="translate(0, 148)">
+    <text x="28" y="21" font-size="17" font-weight="700" fill="#272727">b</text>
+    <text x="50" y="20" font-size="14" font-weight="700" fill="#272727">NCCL v2.29.7</text>
+    <text x="50" y="38" font-size="12" fill="#767676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">tile = 1196</text>
+
+    <!-- Whole Tile 0 (highlighted in soft Red because e[1150] still lands inside Tile 0) -->
+    <rect x="156" y="4" width="268" height="42" fill="#F6CFCB" stroke="#B64342" stroke-width="2"/>
+    <text x="268" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#B64342" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 0 (start r1)</text>
+
+    <!-- Whole Tile 1 -->
+    <rect x="424" y="4" width="268" height="42" fill="#F5F5F5" stroke="#8C8C8C" stroke-width="1.8"/>
+    <text x="558" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="#666666" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Tile 1</text>
+
+    <!-- Same Element e[1150] slot inside Tile 0 (same x = 398) -->
+    <rect x="392" y="7" width="12" height="36" rx="2" fill="#B64342"/>
+
+    <!-- Boundary ticks -->
+    <text x="156" y="63" text-anchor="middle" font-size="11.5" fill="#767676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">0</text>
+    <text x="424" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B64342" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1196</text>
+    <text x="692" y="63" text-anchor="middle" font-size="11.5" fill="#767676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2392</text>
+  </g>
+
+  <!-- Vertical dashed pin tracking a single element e[1150] across both rows (x = 398) -->
+  <text x="398" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">e[1150]</text>
+  <line x1="398" y1="36" x2="398" y2="58" stroke="#272727" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+  <line x1="398" y1="100" x2="398" y2="152" stroke="#272727" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+
+  <!-- Subtle divider above bottom expressions -->
+  <line x1="48" y1="238" x2="692" y2="238" stroke="#EAEAEA" stroke-width="1.2"/>
+
+  <!-- Bottom Reduction Order Expressions for e[1150] -->
+  <text x="368" y="266" text-anchor="middle" font-size="13" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"><tspan font-weight="700" fill="#0F4D92">a (e[1150] ∈ Tile 1):</tspan>  ((((<tspan font-weight="700" fill="#0F4D92">r2</tspan> + r3) + r4) + r5) + r0) + r1</text>
+  <text x="368" y="292" text-anchor="middle" font-size="13" fill="#272727" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"><tspan font-weight="700" fill="#B64342">b (e[1150] ∈ Tile 0):</tspan>  ((((<tspan font-weight="700" fill="#B64342">r1</tspan> + r2) + r3) + r4) + r5) + r0</text>
+</svg>

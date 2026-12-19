@@ -1,0 +1,158 @@
+<!DOCTYPE html> <html lang="zh-CN"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> OrderSeal｜集合通信库跨版本归约的逐位等价性验证 | Chengyu Zhang </title> <meta name="author" content="Chengyu Zhang"> <meta name="description" content="利用启动内核前已确定的执行计划与构建期确认的算术规则，无需重跑训练即可离线验证集合通信库跨版本归约的逐位等价性。"> <meta name="keywords" content="Chengyu Zhang, zcychar, SJTU, EPCC, distributed training, collective communication, compilers, RISC-V"> <meta property="og:site_name" content="Chengyu Zhang"> <meta property="og:type" content="article"> <meta property="og:title" content="Chengyu Zhang | OrderSeal｜集合通信库跨版本归约的逐位等价性验证"> <meta property="og:url" content="https://zcychar.top/blog/2026/orderseal-zh/"> <meta property="og:description" content="利用启动内核前已确定的执行计划与构建期确认的算术规则，无需重跑训练即可离线验证集合通信库跨版本归约的逐位等价性。"> <meta property="og:image" content="https://zcychar.top/assets/img/avatar.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="OrderSeal｜集合通信库跨版本归约的逐位等价性验证"> <meta name="twitter:description" content="利用启动内核前已确定的执行计划与构建期确认的算术规则，无需重跑训练即可离线验证集合通信库跨版本归约的逐位等价性。"> <meta name="twitter:image" content="https://zcychar.top/assets/img/avatar.jpg"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 910px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="/assets/img/mark.svg?v=8ec4719062692e2d6379da0cc75d1bbd"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://zcychar.top/blog/2026/orderseal-zh/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Chengyu</span> Zhang </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">About </a> </li> <li class="nav-item "> <a class="nav-link" href="/projects/">Projects </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">Blog <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">OrderSeal｜集合通信库跨版本归约的逐位等价性验证</h1> <p class="post-meta"> Created on December 20, 2026 </p> <p class="post-tags"> <a href="/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/blog/tag/systems"> <i class="fa-solid fa-hashtag fa-sm"></i> Systems</a>   <a href="/blog/tag/ml-systems"> <i class="fa-solid fa-hashtag fa-sm"></i> ML-Systems</a>   ·   <a href="/blog/category/research"> <i class="fa-solid fa-tag fa-sm"></i> Research</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <p><em>Chengyu Zhang, <a href="https://peterzheng98.github.io" rel="external nofollow noopener" target="_blank">Wenxin Zheng</a> · arXiv: soon · <a href="/blog/2026/orderseal/">English</a></em></p> <h2 id="1-引言">1. 引言</h2> <p>在大模型预训练、RL 后训练与故障复现中，逐位确定性（bitwise determinism）备受关注，此前已有不少工作研究逐位确定性（如 <em>Defeating Nondeterminism in LLM Inference</em> 等）；在集合通信层面，训练框架同样引入了确定性约束，例如 Megatron-LM 的 <code class="language-plaintext highlighter-rouge">--deterministic-mode</code> 会显式禁用 NCCL 的 <code class="language-plaintext highlighter-rouge">Tree</code> 算法并默认强制使用 <code class="language-plaintext highlighter-rouge">Ring</code> 算法（<code class="language-plaintext highlighter-rouge">NCCL_ALGO=Ring</code>）。但我们发现，在复杂的大模型分布式训练过程中，即使打开上述全部 deterministic 选项，且保持硬件拓扑与 rank 放置完全相同，跨不同通信库版本的训练之间仍可能出现精度偏差——这源于不同版本的通信库在建立拓扑与分片规则时存在不一致。要检测这一问题并不容易：直接重跑训练成本高且仅覆盖单次输入，传统的通信调度模型又缺失浮点舍入语义。在研究通信库实现时，我们发现可以利用启动内核前已确定的执行计划与构建期确认的算术规则，无需重跑训练或搬运张量载荷，即可还原各逻辑输出元素的归约表达式，判断跨版本是否逐位等价并生成可独立复验的反例；同时，这套归约顺序还可以由我们设计的 IR 固定下来，便于在后续多次训练中进行比较。</p> <h2 id="2-为什么">2. 为什么</h2> <h3 id="21-为什么通信库和计算相关">2.1 为什么通信库和计算相关</h3> <p>众所周知，bitwise determinism 问题的根源在于有限精度浮点数加法不满足结合律，即 \((a+b)+c \neq a+(b+c)\)。对于 <code class="language-plaintext highlighter-rouge">AllReduce</code>、<code class="language-plaintext highlighter-rouge">ReduceScatter</code> 等包含归约（reduction）语义的原语而言，通信与计算在底层是边传输、边累加地融合执行的：NCCL 并不会把所有卡的数据全量收集到某一张卡上再按固定循环相加，而是在每张 GPU 上启动通信内核，把张量切块后沿特定路径在多卡之间流转——每经过一步，GPU 线程就把上游传来的部分和与本地数据就地相加，再发往下一步。因此，数据块沿什么路径传递、每一步谁先和谁合并，直接设定了每个输出元素底层的浮点加法括号顺序。</p> <h3 id="22-为什么版本修改会产生影响">2.2 为什么版本修改会产生影响</h3> <p>上层训练框架调用 <code class="language-plaintext highlighter-rouge">AllReduce</code> 时只声明“对哪块张量做求和”，并不会指定具体的累加顺序；真正的通信路径与切分方式由 NCCL 在内部根据物理拓扑与调用参数自动决定，而这套底层决策逻辑依赖随版本演进的启发式规则：</p> <ul> <li>初始化阶段：真实集群的底层连接往往复杂异构。NCCL 在创建通信域时（<code class="language-plaintext highlighter-rouge">ncclCommInit*</code>）会探测机内与机间各条链路的带宽和延迟，自动搜索并建立多条并行的通道（Channel），在每条通道上把各个 rank 串成虚拟的逻辑 <code class="language-plaintext highlighter-rouge">Ring</code>（环）或 <code class="language-plaintext highlighter-rouge">Tree</code>（树）拓扑。在随后的通信调度中，这层逻辑拓扑完全代替了底层物理连接——GPU 内核只按照当前通道逻辑环上的前驱/后继邻居（或逻辑树的父子节点）依次收发并累加数据。因此不同的逻辑拓扑会改变归约的顺序。</li> <li>调用阶段：逻辑拓扑固定后，每次实际调用集合原语时，NCCL 的 Host 侧 Planner 还会根据本次消息尺寸、数据类型以及内部的代价模型与经验阈值，动态规划执行细节：① 选定延迟或吞吐最优的算法与协议（如小消息用低延迟的 <code class="language-plaintext highlighter-rouge">LL</code> / <code class="language-plaintext highlighter-rouge">LL128</code>，大消息用高吞吐的 <code class="language-plaintext highlighter-rouge">Simple</code>，不同协议的片上缓冲区有效容量各不相同）；② 根据消息规模与内部阈值，决定本次启用多少条并行通道，并将整个张量切分给各个活跃通道；③ 受限于 GPU 片上固定容量的通信缓冲区，单条通道内的数据还要按缓冲区容量切成多轮循环，每轮再均分为与各 rank 一一对应的若干 Tile（chunk 分片）。以 <code class="language-plaintext highlighter-rouge">Ring</code> 为例，为了实现流水线并行，同一轮内的各个 Tile 会分别从环上不同的 rank 起步发起绕环累加。因此，版本升级哪怕只微调了一个相关常数，也会改变启用的通道数与每个 Tile 的宽度边界，让同一个下标的元素落进不同的 Tile、从不同的起点开始累加。</li> </ul> <h3 id="23-case-study">2.3 Case Study</h3> <p>这类跨版本差异往往与节点间的物理拓扑和卡位分布高度耦合。我们一方面通过 <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> 在同一集群上构造不同的卡位子集，另一方面结合跨版本扫描来系统探测潜在分歧。值得一提的是，一旦定位到具体分歧，我们通常可以反向溯源，在 NCCL 源码中找到对应的改动根因；如果想在升级前仅凭审查版本 diff 或阅读源码来正向预判数值影响却非常困难——这些改动表面上往往只是常规的拓扑调优或常量微调，而且是否真正改变归约顺序高度取决于目标集群的物理信息和具体 workload，这也正是 OrderSeal 作为自动化工具的优势所在。下面举两个代表性案例（仅为我们发现的一部分）：</p> <ul> <li> <p>Case 1：建环拓扑次序变化：共 6 个 rank 的 Hopper GPU 条件下，即使 <code class="language-plaintext highlighter-rouge">NCCL v2.29.7</code> 与 <code class="language-plaintext highlighter-rouge">v2.30.7</code> 都选用了 <code class="language-plaintext highlighter-rouge">Ring</code> 算法，底层建出的逻辑环序依然发生了变化。溯源表明，<code class="language-plaintext highlighter-rouge">v2.30</code> 调整了多通道网卡分配策略，在计算网卡优先绑定的本地 GPU 时新增了对同 NUMA 可见卡数的取模操作；这改变了跨机网卡绑定的出口 GPU（从 <code class="language-plaintext highlighter-rouge">r1</code> 变为 <code class="language-plaintext highlighter-rouge">r0</code>），导致 <code class="language-plaintext highlighter-rouge">Channel 0</code> 的环序从 <code class="language-plaintext highlighter-rouge">0→2→5→4→3→1</code> 变为 <code class="language-plaintext highlighter-rouge">0→1→2→5→3→4</code>，直接改变了每个元素的累加括号顺序。</p> <p><img src="/images/orderseal/ring-order-drift.svg" alt="同为 Ring 算法，跨版本建环次序变化改变归约顺序"></p> </li> <li> <p>Case 2：通道分片（Tile）大小变化：即便两版选用的算法、协议乃至逻辑环序（同为 <code class="language-plaintext highlighter-rouge">0→1→2→3→4→5</code>）完全一致，在 <code class="language-plaintext highlighter-rouge">NCCL v2.28.9</code> 升级到 <code class="language-plaintext highlighter-rouge">v2.29.7</code> 时，仅内部流量阈值 <code class="language-plaintext highlighter-rouge">MinTrafficPerChannel</code> 从 <code class="language-plaintext highlighter-rouge">16 KiB</code> 调整为 <code class="language-plaintext highlighter-rouge">32 KiB</code>，就改变了 Host Planner 分配给首个通道（<code class="language-plaintext highlighter-rouge">Channel 0</code>）的元素总数（<code class="language-plaintext highlighter-rouge">6,656</code> vs <code class="language-plaintext highlighter-rouge">7,168</code>），进而使按 6 个 rank 均分并对齐后的单个 Tile 宽度从 <code class="language-plaintext highlighter-rouge">1112</code> 变为 <code class="language-plaintext highlighter-rouge">1196</code>。</p> <p>之所以环序不变仍会产生数值差异，是因为在 <code class="language-plaintext highlighter-rouge">Ring AllReduce</code> 中，为了实现流水线满载，同一通道内的 6 个 Tile 会由环上不同的 rank 同时发起绕整个环的累加：<code class="language-plaintext highlighter-rouge">Tile 0</code> 固定从 <code class="language-plaintext highlighter-rouge">r1</code> 起步绕环（<code class="language-plaintext highlighter-rouge">r1→r2→…→r0</code>），而 <code class="language-plaintext highlighter-rouge">Tile 1</code> 固定从 <code class="language-plaintext highlighter-rouge">r2</code> 起步绕环（<code class="language-plaintext highlighter-rouge">r2→r3→…→r1</code>）。Tile 边界右移后，下标 <code class="language-plaintext highlighter-rouge">[1112, 1195]</code>（如图中的 <code class="language-plaintext highlighter-rouge">e[1150]</code>）从旧版的 <code class="language-plaintext highlighter-rouge">Tile 1</code> 落入了新版的 <code class="language-plaintext highlighter-rouge">Tile 0</code>，累加起点随之从 <code class="language-plaintext highlighter-rouge">r2</code> 变为 <code class="language-plaintext highlighter-rouge">r1</code>，最终同样导致归约结果发生漂移。</p> <p><img src="/images/orderseal/tile-boundary-drift.svg" alt="环序不变时，通道 Tile 边界变化改变局部区间归约顺序"></p> </li> </ul> <h2 id="3-系统设计">3. 系统设计</h2> <h3 id="31-系统的执行-pipelineprepare-builds--calltrace--plan-replay--analyze">3.1 系统的执行 Pipeline（<code class="language-plaintext highlighter-rouge">prepare-builds → calltrace → plan-replay → analyze</code>）</h3> <p>在研究通信库的过程中，我们发现通信拓扑与执行计划的生成，和实际的张量计算/数据传输是解耦的：以 NCCL 为例，初始化阶段根据节点与链路延迟/带宽自动建立逻辑 <code class="language-plaintext highlighter-rouge">Ring</code> / <code class="language-plaintext highlighter-rouge">Tree</code> 通道图并在通信域生命周期内保持不变；后续每次集合原语调用如何选算法、分通道和切 chunk，也只依赖调用的 metadata（形状、类型、通信域）。因此，我们可以先在单次正常运行中以 <code class="language-plaintext highlighter-rouge">O(1)</code> 开销记录去指针化的调用元数据（<code class="language-plaintext highlighter-rouge">calltrace</code>），随后让不同版本各自完成 <code class="language-plaintext highlighter-rouge">init</code> 与原生主机规划，并在启动 GPU 内核前截断（<code class="language-plaintext highlighter-rouge">plan-replay</code>，配合 Shadow 状态维护多步通信器连续性），无需跑模型计算即可拿到当前集群上的真实执行计划。</p> <p>对于 device 端通信原语，由于其核内的单步算术与累加规则在构建期已经确定（<code class="language-plaintext highlighter-rouge">prepare-builds</code>），结合 <code class="language-plaintext highlighter-rouge">plan-replay</code> 得到的执行计划，我们可以在不实际启动通信内核的前提下，在纯 CPU 上完全离线还原给定 rank 间的精确归约顺序（<code class="language-plaintext highlighter-rouge">analyze</code>）。</p> <p><img src="/images/orderseal/system-pipeline.svg" alt="OrderSeal 四阶段执行流水线与 CPU/GPU 参与边界"></p> <h3 id="32-统一抽象层reduction-ir-与混合判定">3.2 统一抽象层：Reduction IR 与混合判定</h3> <ul> <li>我们用统一的带类型归约图（Typed Reduction IR）来刻画各个 rank 的输入、二元 reduction 的左右顺序、缩放与类型转换（cast）以及每个舍入点，并用压缩周期区间表达大张量输出元素到归约根的映射，使 IR 规模与张量总长度 \(N\) 无关。</li> <li>当两版的通道划分或 Tile 宽度不同时，系统无需将张量逐元素展开，而是直接在压缩周期区间上计算最小公倍数（LCM）公共细分，在单个公共周期内切分并对齐两侧的重叠边界，再将具有相同归约结构的区间按唯一根对 \((\rho_A, \rho_B)\) 去重归并，使验证开销与张量总长度解耦。</li> <li>在验证时，首先尝试在线性时间内通过有序 DAG 结构归纳（及算术对称性规则）判定 IR 同构等价；对于存在归约分歧的，优先定位首个结构分歧处的局部冲突 rank 并构造反例；最后对于无法解决的按需调用 Z3 求解。若判定不等价，还会将得到的反例独立进行验算。</li> </ul> <p><img src="/images/orderseal/reduction-ir-lowering.svg" alt="从实际分片归约降维到 Typed Reduction IR"></p> <h2 id="4-性能评估">4. 性能评估</h2> <p>以分布式训练中最常见的 NCCL <code class="language-plaintext highlighter-rouge">FP32 Sum AllReduce</code>（在 FP32 梯度同步中会出现）为例，在 2 节点 × 8 卡 NVIDIA Hopper GPU 集群上对比 <code class="language-plaintext highlighter-rouge">v2.29.7-1</code> 与 <code class="language-plaintext highlighter-rouge">v2.30.7-1</code>：每节点选取分散卡位 <code class="language-plaintext highlighter-rouge">[0, 2, 4, 6]</code>（共 8 卡，<code class="language-plaintext highlighter-rouge">DP=8</code>），运行 Megatron-LM <code class="language-plaintext highlighter-rouge">Qwen3.5-2B</code>（<code class="language-plaintext highlighter-rouge">seq_length=2048</code>，<code class="language-plaintext highlighter-rouge">global_batch=32</code>）。实测同版本重复运行 8 步逐位一致，跨版本从 <code class="language-plaintext highlighter-rouge">step 0</code> 即出现分叉，OrderSeal 准确定位出差异调用且反例在真机 GPU 上逐位命中预测值。</p> <p><img src="/images/orderseal/performance-overview.svg" alt="OrderSeal 性能与资源开销对比"></p> <p>从共 12 步采样窗口实测开销来看，在线 <code class="language-plaintext highlighter-rouge">calltrace</code> 仅在主机侧异步记录调用元数据，稳态单步耗时仅增加 <code class="language-plaintext highlighter-rouge">0.73%</code>，几乎不影响正常训练。在验证候选版本时，完整重跑训练的耗时会随训练总步数线性增长；而稳态训练每步的集合通信序列周期重复，<code class="language-plaintext highlighter-rouge">plan-replay</code> 只需截取固定短窗口完成通信域初始化与主机侧规划（跳过模型计算与通信内核启动），因此回放耗时是与训练总步数无关的固定开销——即便在仅 12 个 step 的短窗口下，重跑训练已需 <code class="language-plaintext highlighter-rouge">182.9 s</code>，而无启动回放固定仅需 <code class="language-plaintext highlighter-rouge">77.6 s</code>。显存方面，回放无需加载模型权重、激活值与优化器状态，只需在 GPU 上分配去重后的通信缓冲区，单卡峰值显存从完整训练的 <code class="language-plaintext highlighter-rouge">51.5 GiB</code> 降至 <code class="language-plaintext highlighter-rouge">10.8 GiB</code>（降低 <code class="language-plaintext highlighter-rouge">79.1%</code>）。</p> <h2 id="5-限制">5. 限制</h2> <ul> <li>验证规模：尚未在更大规模的集群上展开系统评测，也还未将其他通信库纳入完整的验证闭环。</li> <li>硬件归约：OrderSeal 依赖归约顺序在通信库源码中可见且可核验，而硬件归约（如 <code class="language-plaintext highlighter-rouge">NVLS</code>、<code class="language-plaintext highlighter-rouge">CollNet</code> / <code class="language-plaintext highlighter-rouge">SHARP</code>）将累加次序封装在专有硬件内部，无法确定性核验。</li> <li>对基线轨迹与硬件拓扑的依赖：系统仍需基于一次基线运行捕获的 <code class="language-plaintext highlighter-rouge">calltrace</code> 元数据，并在目标集群上运行 <code class="language-plaintext highlighter-rouge">plan-replay</code> 以完成真实拓扑探测。</li> </ul> <p><em>致谢：这个题目是由 <a href="https://peterzheng98.github.io" rel="external nofollow noopener" target="_blank">Wenxin Zheng</a> 在《计算机系统综合课程设计》（Comprehensive Computer Systems）课程中向我介绍的，随后我们将它从一个课程大作业演化成了一份研究。感谢他提供的这个非常有趣的 idea 和对我的指导。</em></p> <h2 id="citation">Citation</h2> <p>Please cite this work as:</p> <div class="language-bibtex highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">@article</span><span class="p">{</span><span class="nl">zhang2026orderseal</span><span class="p">,</span>
+  <span class="na">author</span>  <span class="p">=</span> <span class="s">{Chengyu Zhang and Wenxin Zheng}</span><span class="p">,</span>
+  <span class="na">title</span>   <span class="p">=</span> <span class="s">{OrderSeal: Verifying Cross-Version Reduction-Order Equivalence in Collective Communication Libraries}</span><span class="p">,</span>
+  <span class="na">journal</span> <span class="p">=</span> <span class="s">{zcychar.top}</span><span class="p">,</span>
+  <span class="na">year</span>    <span class="p">=</span> <span class="s">{2026}</span><span class="p">,</span>
+  <span class="na">month</span>   <span class="p">=</span> <span class="s">{Dec}</span><span class="p">,</span>
+  <span class="na">url</span>     <span class="p">=</span> <span class="s">{https://zcychar.top/blog/2026/orderseal/}</span>
+<span class="p">}</span>
+</code></pre></div></div> </div> </article> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Chengyu Zhang. Built with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a>.　<a href="https://beian.miit.gov.cn/" rel="noopener" target="_blank">沪ICP备2026037309号-1</a> </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "About",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-projects",
+          title: "Projects",
+          description: "Compilers, runtimes and computer architecture.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/projects/";
+          },
+        },{id: "nav-blog",
+          title: "Blog",
+          description: "Notes on computer systems, in English and Chinese.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Education, research, projects, teaching and honors.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "post-orderseal-verifying-cross-version-reduction-order-equivalence-in-collective-communication-libraries",
+        
+          title: "OrderSeal: Verifying Cross-Version Reduction-Order Equivalence in Collective Communication Libraries",
+        
+        description: "Verifying bitwise equivalence of collective reductions across communication library versions without re-running training.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/orderseal/";
+          
+        },
+      },{id: "post-tage-modern-branch-predictor",
+        
+          title: "tage -- modern branch predictor",
+        
+        description: "A reading note on the original TAGE paper and its use in a RISC-V CPU project.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/12/24/tage-modern-branch-predictor/";
+          
+        },
+      },{id: "post-编译器资料",
+        
+          title: "编译器资料",
+        
+        description: "编译器参考书目、消除 phi 指令和图着色寄存器分配的笔记。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/09/07/%E7%BC%96%E8%AF%91%E5%99%A8%E8%B5%84%E6%96%99/";
+          
+        },
+      },{id: "post-浅尝辄止的-raft学习记录",
+        
+          title: "(浅尝辄止的)Raft学习记录",
+        
+        description: "从选举和日志复制到快照与线性一致性，结合 MIT 6.824 的实验阅读 Raft。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/06/23/%E6%B5%85%E5%B0%9D%E8%BE%84%E6%AD%A2%E7%9A%84Raft%E5%AD%A6%E4%B9%A0/";
+          
+        },
+      },{id: "post-cmu-15-445-p1-amp-p2-支持并发的缓存池及b-树索引",
+        
+          title: "CMU 15-445 P1&amp;P2 支持并发的缓存池及B+树索引",
+        
+        description: "缓存池的替换策略、锁的顺序，以及 B+ 树的并发控制。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/2025/05/10/CMU-15-445-P1-P2-%E6%94%AF%E6%8C%81%E5%B9%B6%E5%8F%91%E7%9A%84%E7%BC%93%E5%AD%98%E6%B1%A0%E5%8F%8AB-%E6%A0%91%E7%B4%A2%E5%BC%95/";
+          
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%63%68%61%72%6C%69%65.%7A%68%61%6E%67@%73%6A%74%75.%65%64%75.%63%6E", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/zcychar", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
